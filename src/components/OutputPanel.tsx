@@ -90,7 +90,7 @@ export default function OutputPanel({
               <div className="loading-dot" />
             </div>
             <p className="loading-text">
-              Generating high-quality flashcards...
+              Generating and reviewing flashcards...
             </p>
             <p className="loading-subtext">
               This may take a few seconds

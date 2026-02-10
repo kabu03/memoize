@@ -40,12 +40,19 @@ export class GeminiService {
     this.genAI = new GoogleGenerativeAI(apiKey);
   }
 
-  async generateFlashcards(data: Omit<GenerateRequest, "apiKey">): Promise<string> {
+  async generateFlashcards(
+    data: Omit<GenerateRequest, "apiKey">, 
+    feedbackContext?: string[]
+  ): Promise<string> {
     const { topic, depth, markdownContext } = data;
 
     let userPrompt = `TOPIC: ${topic.trim()}`;
     if (markdownContext?.trim()) {
       userPrompt += `\n\nCONTEXT FROM NOTES:\n${markdownContext.trim()}`;
+    }
+
+    if (feedbackContext && feedbackContext.length > 0) {
+      userPrompt += `\n\nCRITICAL FEEDBACK - PLEASE FIX:\nThe previous attempt was rejected for these reasons:\n- ${feedbackContext.join("\n- ")}\n\nPlease generate NEW cards that specifically address this feedback and avoid these pitfalls.`;
     }
 
     const systemPrompt = depth === "deep-dive" ? PROMPT_DEEP_DIVE : PROMPT_CONCEPT;

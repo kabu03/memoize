@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GenerateRequestSchema } from "@/lib/schemas";
-import { GeminiService } from "@/lib/gemini";
+import { orchestrateGeneration } from "@/lib/orchestrator";
 
 export async function POST(request: NextRequest) {
   try {
@@ -17,11 +17,10 @@ export async function POST(request: NextRequest) {
 
     const { apiKey, ...params } = validationResult.data;
 
-    // 2. Service Call
-    const gemini = new GeminiService(apiKey);
-    const flashcards = await gemini.generateFlashcards(params);
+    // 2. Orchestrate Generator → Critic loop
+    const result = await orchestrateGeneration(apiKey, params);
 
-    return NextResponse.json({ flashcards });
+    return NextResponse.json({ flashcards: result.flashcards });
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : "Unknown error";
 

@@ -51,7 +51,7 @@ export default function Home() {
             <h1 className="app-title">Memoize</h1>
           </div>
           <p className="app-subtitle">
-            AI-powered flashcards for engineers who want to truly master their craft.
+            AI-powered flashcards for software engineers who want to truly master their craft.
           </p>
         </div>
       </header>

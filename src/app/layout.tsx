@@ -9,7 +9,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Memoize — AI Flashcard Generator",
+  title: "Memoize",
   description:
     "Generate high-quality Obsidian-compatible flashcards from any topic using AI. Built for engineers who want to master, not memorize.",
 };
