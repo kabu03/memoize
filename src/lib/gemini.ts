@@ -31,7 +31,7 @@ RULES:
 - Do NOT include numbering, headers, explanations, or any text besides the flashcards themselves
 - Each flashcard must stand alone — no references to other cards`;
 
-const REQUEST_TIMEOUT_MS = 30000; // 30 seconds
+const REQUEST_TIMEOUT_MS = 25000; // 25 seconds
 
 export class GeminiService {
   private genAI: GoogleGenerativeAI;

@@ -19,7 +19,7 @@ OUTPUT RULES:
 - Do NOT modify the card content.
 `;
 
-const REQUEST_TIMEOUT_MS = 30000; // 30 seconds
+const REQUEST_TIMEOUT_MS = 25000; // 25 seconds
 
 export interface CriticResponse {
   flashcards: string[];

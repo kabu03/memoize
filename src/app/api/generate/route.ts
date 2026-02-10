@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import { GenerateRequestSchema } from "@/lib/schemas";
 import { orchestrateGeneration } from "@/lib/orchestrator";
 
+// Allow execution up to 60 seconds (Vercel Hobby Limit)
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
