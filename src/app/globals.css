@@ -902,6 +902,84 @@ body::before {
   font-weight: 600;
 }
 
+/* --- Export Guide --- */
+.export-link {
+  color: var(--text-accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: color var(--transition-fast);
+}
+
+.export-link:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
+}
+
+.export-code {
+  font-family: "JetBrains Mono", "Fira Code", monospace;
+  font-size: 0.82em;
+  background: rgba(139, 92, 246, 0.1);
+  border: 1px solid rgba(139, 92, 246, 0.15);
+  padding: 2px 7px;
+  border-radius: 5px;
+  color: var(--text-accent);
+}
+
+.export-badge-icon {
+  font-size: 0.85rem;
+}
+
+.export-obsidian {
+  background: rgba(124, 58, 237, 0.12);
+  border-color: rgba(124, 58, 237, 0.25);
+}
+
+.export-anki {
+  background: rgba(59, 130, 246, 0.12);
+  border-color: rgba(59, 130, 246, 0.25);
+}
+
+.export-steps {
+  list-style: none;
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.export-steps li {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 0.87rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.export-steps li strong {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.export-step-num {
+  font-size: 0.65rem;
+  font-weight: 800;
+  color: var(--accent-primary);
+  background: var(--accent-glow);
+  width: 22px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid rgba(139, 92, 246, 0.2);
+  flex-shrink: 0;
+}
+
+.methodology-section+.methodology-section {
+  margin-top: 12px;
+}
+
 /* --- Responsive --- */
 @media (max-width: 900px) {
   .main-container {
