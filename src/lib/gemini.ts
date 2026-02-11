@@ -1,10 +1,11 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import { GenerateRequest } from "./schemas";
+import { GenerateRequest, DEFAULT_SEPARATOR } from "./schemas";
 
-const PROMPT_CONCEPT = `You are an expert educator creating flashcards for a junior engineer who wants to grow quickly and effectively while retaining the most important information that can truly make them a specialist in their field.
+function buildConceptPrompt(separator: string): string {
+  return `You are an expert educator creating flashcards for a junior engineer who wants to grow quickly and effectively while retaining the most important information that can truly make them a specialist in their field.
 
 RULES:
-- Output ONLY flashcards in the format: question ;; answer
+- Output ONLY flashcards in the format: question ${separator} answer
 - One flashcard per line
 - Focus on HIGH-ROI knowledge: mental models, high-level architecture, "what is X and why use it", core concepts, and the kind of deep understanding that separates specialists from generalists
 - Avoid niche edge cases or syntax trivia; focus on the "big picture" and structural understanding
@@ -15,11 +16,13 @@ RULES:
 - Cards should help someone go from "I've heard of X" to "I understand how X works and fits into the system"
 - Do NOT include numbering, headers, explanations, or any text besides the flashcards themselves
 - Each flashcard must stand alone — no references to other cards`;
+}
 
-const PROMPT_DEEP_DIVE = `You are a staff engineer mentoring a senior engineer. You are creating flashcards to test expert-level knowledge, edge cases, and failure modes.
+function buildDeepDivePrompt(separator: string): string {
+  return `You are a staff engineer mentoring a senior engineer. You are creating flashcards to test expert-level knowledge, edge cases, and failure modes.
 
 RULES:
-- Output ONLY flashcards in the format: question ;; answer
+- Output ONLY flashcards in the format: question ${separator} answer
 - One flashcard per line
 - Focus on EXPERT knowledge: edge cases, race conditions, performance pitfalls, complex tradeoffs, "what happens when X fails", internal implementation details
 - Skip basics entirely. Assume the user knows the happy path.
@@ -30,6 +33,7 @@ RULES:
 - Cards should help someone go from "I can use X" to "I can debug X in a high-stakes production outage"
 - Do NOT include numbering, headers, explanations, or any text besides the flashcards themselves
 - Each flashcard must stand alone — no references to other cards`;
+}
 
 const REQUEST_TIMEOUT_MS = 25000; // 25 seconds
 
@@ -44,7 +48,7 @@ export class GeminiService {
     data: Omit<GenerateRequest, "apiKey">, 
     feedbackContext?: string[]
   ): Promise<string> {
-    const { topic, depth, markdownContext } = data;
+    const { topic, depth, markdownContext, separator = DEFAULT_SEPARATOR } = data;
 
     let userPrompt = `TOPIC: ${topic.trim()}`;
     if (markdownContext?.trim()) {
@@ -55,7 +59,9 @@ export class GeminiService {
       userPrompt += `\n\nCRITICAL FEEDBACK - PLEASE FIX:\nThe previous attempt was rejected for these reasons:\n- ${feedbackContext.join("\n- ")}\n\nPlease generate NEW cards that specifically address this feedback and avoid these pitfalls.`;
     }
 
-    const systemPrompt = depth === "deep-dive" ? PROMPT_DEEP_DIVE : PROMPT_CONCEPT;
+    const systemPrompt = depth === "deep-dive"
+      ? buildDeepDivePrompt(separator)
+      : buildConceptPrompt(separator);
 
     const model = this.genAI.getGenerativeModel({
       model: "gemini-2.0-flash",
@@ -71,7 +77,7 @@ export class GeminiService {
       ]);
 
       const response = await result.response;
-      return this.cleanResponse(response.text());
+      return this.cleanResponse(response.text(), separator);
     } catch (error) {
       if (error instanceof Error && error.message === "REQUEST_TIMEOUT") {
         throw new Error("Generation timed out. Please try a smaller prompt.");
@@ -80,11 +86,11 @@ export class GeminiService {
     }
   }
 
-  private cleanResponse(text: string): string {
+  private cleanResponse(text: string, separator: string): string {
     return text
       .split("\n")
       .map((line) => line.trim())
-      .filter((line) => line.length > 0 && line.includes(";;"))
+      .filter((line) => line.length > 0 && line.includes(separator))
       .join("\n");
   }
 }

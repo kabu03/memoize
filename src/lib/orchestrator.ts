@@ -1,6 +1,6 @@
 import { GeminiService } from "./gemini";
 import { CriticService } from "./critic";
-import { GenerateRequest } from "./schemas";
+import { GenerateRequest, DEFAULT_SEPARATOR } from "./schemas";
 
 const MAX_ATTEMPTS = 2; // Initial + 1 Retry
 const MIN_QUALITY_THRESHOLD = 5;
@@ -27,6 +27,7 @@ export async function orchestrateGeneration(
 ): Promise<OrchestrationResult> {
   const generator = new GeminiService(apiKey);
   const critic = new CriticService(apiKey);
+  const separator = params.separator || DEFAULT_SEPARATOR;
 
   let finalFlashcards: string[] = [];
   let attempts = 0;
@@ -41,7 +42,8 @@ export async function orchestrateGeneration(
     // Critique
     const criticResult = await critic.reviewFlashcards(
       rawFlashcards,
-      params.depth || "concept"
+      params.depth || "concept",
+      separator
     );
 
     // If quality is acceptable OR we've exhausted retries, return what we have.
@@ -65,3 +67,4 @@ export async function orchestrateGeneration(
     attempts,
   };
 }
+

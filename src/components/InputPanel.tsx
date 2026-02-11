@@ -7,7 +7,8 @@ interface InputPanelProps {
     apiKey: string,
     topic: string,
     depth: "concept" | "deep-dive",
-    markdownContext?: string
+    markdownContext?: string,
+    separator?: string
   ) => void;
   isLoading: boolean;
 }
@@ -18,6 +19,7 @@ export default function InputPanel({ onGenerate, isLoading }: InputPanelProps) {
   const [markdownContent, setMarkdownContent] = useState("");
   const [fileName, setFileName] = useState("");
   const [depth, setDepth] = useState<"concept" | "deep-dive">("concept");
+  const [separator, setSeparator] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,7 +56,12 @@ export default function InputPanel({ onGenerate, isLoading }: InputPanelProps) {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!apiKey.trim() || !topic.trim()) return;
-    onGenerate(apiKey, topic, depth, markdownContent || undefined);
+    const sep = separator.trim() || undefined;
+    if (sep && !/^[^\w\s]+$/.test(sep)) {
+      alert("Separator must only contain symbols (no letters, numbers, or spaces)");
+      return;
+    }
+    onGenerate(apiKey, topic, depth, markdownContent || undefined, sep);
   };
 
   return (
@@ -132,6 +139,26 @@ export default function InputPanel({ onGenerate, isLoading }: InputPanelProps) {
               <span className="depth-desc">Edge cases & pitfalls</span>
             </button>
           </div>
+        </div>
+
+        <div className="form-group">
+          <label htmlFor="separator">
+            <span className="label-icon">✂️</span>
+            Separator{" "}
+            <span className="optional-tag">optional</span>
+          </label>
+          <input
+            id="separator"
+            type="text"
+            value={separator}
+            onChange={(e) => setSeparator(e.target.value)}
+            placeholder=";;"
+            className="input-field"
+            maxLength={10}
+          />
+          <span className="field-hint">
+            The delimiter between question and answer. Default: <code>;;</code>. Only symbols allowed (e.g. <code>||</code>, <code>::</code>, <code>-&gt;</code>).
+          </span>
         </div>
 
         <div className="form-group">

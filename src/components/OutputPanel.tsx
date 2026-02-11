@@ -7,6 +7,7 @@ interface OutputPanelProps {
   flashcards: string;
   isLoading: boolean;
   error: string | null;
+  separator?: string;
 }
 
 interface ParsedCard {
@@ -14,17 +15,17 @@ interface ParsedCard {
   answer: string;
 }
 
-function parseFlashcards(raw: string): ParsedCard[] {
+function parseFlashcards(raw: string, separator: string = ";;"): ParsedCard[] {
   if (!raw) return [];
   return raw
     .split("\n")
     .map((line) => line.trim())
-    .filter((line) => line.includes(";;"))
+    .filter((line) => line.includes(separator))
     .map((line) => {
-      const [question, ...answerParts] = line.split(";;");
+      const [question, ...answerParts] = line.split(separator);
       return {
         question: question.trim(),
-        answer: answerParts.join(";;").trim(),
+        answer: answerParts.join(separator).trim(),
       };
     })
     .filter((card) => card.question && card.answer);
@@ -34,9 +35,10 @@ export default function OutputPanel({
   flashcards,
   isLoading,
   error,
+  separator = ";;" ,
 }: OutputPanelProps) {
   const [copied, setCopied] = useState(false);
-  const cards = parseFlashcards(flashcards);
+  const cards = parseFlashcards(flashcards, separator);
 
   const handleCopy = async () => {
     try {

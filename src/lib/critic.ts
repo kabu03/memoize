@@ -1,8 +1,10 @@
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { DEFAULT_SEPARATOR } from "./schemas";
 
-const CRITIC_PROMPT = `You are a senior engineering educator and spaced-repetition expert reviewing flashcards for quality. Your sole job is to EVALUATE cards.
+function buildCriticPrompt(separator: string): string {
+  return `You are a senior engineering educator and spaced-repetition expert reviewing flashcards for quality. Your sole job is to EVALUATE cards.
 
-You will receive flashcards in "question ;; answer" format, one per line.
+You will receive flashcards in "question ${separator} answer" format, one per line.
 
 EVALUATE each card based on these criteria:
 1. RECALL VALUE — The card tests knowledge worth committing to long-term memory. Reject cards that test trivia, syntax minutiae, or facts trivially found via a 5-second search.
@@ -11,13 +13,14 @@ EVALUATE each card based on these criteria:
 4. STANDALONE — The card makes sense in isolation, without needing to read other cards or external context.
 
 OUTPUT RULES:
-- Return the decision for EACH card in the format: "[DECISION] <Reason if discarded> ;; question ;; answer"
+- Return the decision for EACH card in the format: "[DECISION] <Reason if discarded> ${separator} question ${separator} answer"
 - DECISION must be either KEEP or DISCARD.
 - If DISCARD, you MUST provide a short reason (max 10 words).
 - If KEEP, reason is optional.
 - One card per line.
 - Do NOT modify the card content.
 `;
+}
 
 const REQUEST_TIMEOUT_MS = 25000; // 25 seconds
 
@@ -35,7 +38,8 @@ export class CriticService {
 
   async reviewFlashcards(
     flashcards: string,
-    depth: "concept" | "deep-dive"
+    depth: "concept" | "deep-dive",
+    separator: string = DEFAULT_SEPARATOR
   ): Promise<CriticResponse> {
     // If input is empty, return empty
     if (!flashcards.trim()) return { flashcards: [], feedback: [] };
@@ -44,7 +48,7 @@ export class CriticService {
     const rawCards = flashcards
       .split("\n")
       .map((line) => line.trim())
-      .filter((line) => line.length > 0 && line.includes(";;"));
+      .filter((line) => line.length > 0 && line.includes(separator));
 
     // If fewer than 5 cards, don't bother filtering—we need to show something.
     if (rawCards.length < 5) {
@@ -53,7 +57,7 @@ export class CriticService {
 
     const model = this.genAI.getGenerativeModel({
       model: "gemini-2.0-flash",
-      systemInstruction: CRITIC_PROMPT,
+      systemInstruction: buildCriticPrompt(separator),
     });
 
     try {
@@ -68,7 +72,7 @@ export class CriticService {
       ]);
 
       const response = await result.response;
-      return this.processCriticResponse(response.text(), rawCards);
+      return this.processCriticResponse(response.text(), rawCards, separator);
     } catch (error) {
       console.error("Critic Agent failed:", error);
       // Fail open: return original cards if critic fails
@@ -78,7 +82,8 @@ export class CriticService {
 
   private processCriticResponse(
     criticOutput: string,
-    originalCards: string[]
+    originalCards: string[],
+    separator: string
   ): CriticResponse {
     const lines = criticOutput
       .split("\n")
@@ -89,21 +94,21 @@ export class CriticService {
     const discardedCards: string[] = [];
     const feedback: string[] = [];
 
-    // Parse lines: "[DECISION] Reason ;; Q ;; A"
+    // Parse lines: "[DECISION] Reason <sep> Q <sep> A"
     for (const line of lines) {
       if (line.startsWith("[KEEP]")) {
-        const parts = line.replace("[KEEP]", "").trim().split(";;");
+        const parts = line.replace("[KEEP]", "").trim().split(separator);
         if (parts.length >= 3) {
-          keptCards.push(`${parts[parts.length - 2].trim()} ;; ${parts[parts.length - 1].trim()}`);
+          keptCards.push(`${parts[parts.length - 2].trim()} ${separator} ${parts[parts.length - 1].trim()}`);
         } else {
           keptCards.push(line.replace("[KEEP]", "").trim());
         }
       } else if (line.startsWith("[DISCARD]")) {
         const content = line.replace("[DISCARD]", "").trim();
-        const firstSep = content.indexOf(";;");
+        const firstSep = content.indexOf(separator);
         if (firstSep !== -1) {
           const reason = content.substring(0, firstSep).trim();
-          const card = content.substring(firstSep + 2).trim();
+          const card = content.substring(firstSep + separator.length).trim();
           discardedCards.push(card);
           if (reason) feedback.push(`Rejected: "${reason}" for card: "${card}"`);
         } else {
@@ -111,7 +116,7 @@ export class CriticService {
           feedback.push(`Rejected: "Low quality" for card: "${content}"`);
         }
       } else {
-        if (line.includes(";;")) {
+        if (line.includes(separator)) {
           keptCards.push(line);
         }
       }

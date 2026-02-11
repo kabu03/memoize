@@ -2,6 +2,7 @@ import { z } from "zod";
 
 export const MAX_TOPIC_LENGTH = 1000;
 export const MAX_CONTEXT_LENGTH = 50000;
+export const DEFAULT_SEPARATOR = ";;";
 
 export const GenerateRequestSchema = z.object({
   apiKey: z
@@ -20,6 +21,14 @@ export const GenerateRequestSchema = z.object({
     .string()
     .max(MAX_CONTEXT_LENGTH, `Context must be under ${MAX_CONTEXT_LENGTH} characters`)
     .optional(),
+
+  separator: z
+    .string()
+    .min(1, "Separator must be at least 1 character")
+    .max(10, "Separator must be 10 characters or fewer")
+    .regex(/^[^\w\s]+$/, "Separator must only contain symbols (no letters, numbers, or spaces)")
+    .optional()
+    .default(DEFAULT_SEPARATOR),
 });
 
 export type GenerateRequest = z.infer<typeof GenerateRequestSchema>;

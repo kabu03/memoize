@@ -8,13 +8,17 @@ export default function Home() {
   const [flashcards, setFlashcards] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [separator, setSeparator] = useState(";;");
 
   const handleGenerate = async (
     apiKey: string,
     topic: string,
     depth: "concept" | "deep-dive",
-    markdownContext?: string
+    markdownContext?: string,
+    customSeparator?: string
   ) => {
+    const activeSeparator = customSeparator || ";;";
+    setSeparator(activeSeparator);
     setIsLoading(true);
     setError(null);
     setFlashcards("");
@@ -23,7 +27,7 @@ export default function Home() {
       const response = await fetch("/api/generate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ apiKey, topic, depth, markdownContext }),
+        body: JSON.stringify({ apiKey, topic, depth, markdownContext, separator: activeSeparator }),
       });
 
       const data = await response.json();
@@ -62,6 +66,7 @@ export default function Home() {
           flashcards={flashcards}
           isLoading={isLoading}
           error={error}
+          separator={separator}
         />
       </div>
     </main>
