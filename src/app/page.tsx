@@ -3,6 +3,7 @@
 import { useState } from "react";
 import InputPanel from "@/components/InputPanel";
 import OutputPanel from "@/components/OutputPanel";
+import MethodologySection from "@/components/MethodologySection";
 
 export default function Home() {
   const [flashcards, setFlashcards] = useState("");
@@ -69,6 +70,8 @@ export default function Home() {
           separator={separator}
         />
       </div>
+
+      <MethodologySection />
     </main>
   );
 }
