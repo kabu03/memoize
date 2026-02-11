@@ -145,7 +145,7 @@ body::before {
   display: grid;
   grid-template-columns: 1fr 1.4fr;
   gap: 24px;
-  align-items: start;
+  align-items: stretch;
 }
 
 /* --- Panels (shared) --- */
@@ -157,6 +157,11 @@ body::before {
   padding: 28px;
   backdrop-filter: blur(20px);
   box-shadow: var(--shadow-md);
+}
+
+.output-panel {
+  display: flex;
+  flex-direction: column;
 }
 
 .panel-header {
@@ -464,6 +469,8 @@ body::before {
 /* --- Output Panel --- */
 .output-content {
   min-height: 300px;
+  flex: 1;
+  overflow-y: auto;
 }
 
 /* Copy button */
